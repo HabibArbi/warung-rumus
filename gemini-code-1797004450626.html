@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warung Rumus — Les Privat Eksakta & Bank Soal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tab-active { background-color: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+    .hp-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BANNER PERINGATAN KONFIGURASI -->
+  <div id="config-warning" class="hidden bg-amber-500 text-white text-xs font-semibold px-4 py-2 text-center">
+    ⚠️ Mode Belum Terhubung: Isi <code class="bg-amber-700 px-1.5 py-0.5 rounded">APPS_SCRIPT_URL</code> dan <code class="bg-amber-700 px-1.5 py-0.5 rounded">GOOGLE_CLIENT_ID</code> di dalam file <code class="bg-amber-700 px-1.5 py-0.5 rounded">index.html</code>.
+  </div>
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm tracking-tight shadow-sm">WR</div>
+        <div>
+          <h1 class="font-extrabold text-slate-900 text-base leading-tight" id="brand-title">Warung Rumus</h1>
+          <p class="text-[11px] text-slate-500">Privat Eksakta • UTBK • Bank Soal</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="btn-admin-nav" onclick="switchTab('admin')" class="hidden px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition shadow-sm">
+          🛡️ Panel Admin
+        </button>
+        <div id="auth-header-box" class="flex items-center gap-2">
+          <div id="g_id_signin_header"></div>
+          <div id="user-profile-pill" class="hidden flex items-center gap-2 bg-slate-100 border border-slate-200 pl-2 pr-3 py-1 rounded-full">
+            <img id="user-avatar" src="" alt="Avatar" class="w-6 h-6 rounded-full object-cover" />
+            <span id="user-name-label" class="text-xs font-semibold text-slate-700 max-w-[110px] truncate"></span>
+            <button onclick="logoutGoogle()" class="text-[11px] text-rose-600 font-bold hover:underline ml-1">Keluar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGASI UTAMA -->
+    <nav class="max-w-5xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+      <button onclick="switchTab('single')" id="nav-single" class="tab-active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600">
+        1. Booking 1 Sesi (Guest)
+      </button>
+      <button onclick="switchTab('paket')" id="nav-paket" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600">
+        2. Paket Rutin Multi-Sesi (Login)
+      </button>
+      <button onclick="switchTab('modul')" id="nav-modul" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600">
+        3. Bank Soal & Modul
+      </button>
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600">
+        4. Dashboard & Jadwal Saya
+      </button>
+    </nav>
+  </header>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white transition-all"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: BOOKING 1 SESI (GUEST TANPA LOGIN)                    -->
+    <!-- ============================================================ -->
+    <section id="tab-single" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Case 1A • Tanpa Login</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">Booking Pertemuan Tunggal (1 Sesi)</h2>
+            <p class="text-xs text-slate-500">Pilih program, durasi (1–3 jam), dan cek ketersediaan kalender secara real-time.</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-slate-400">Estimasi Biaya</p>
+            <p id="single-price-display" class="text-lg font-extrabold text-blue-600">Rp 0</p>
+            <p id="single-discount-badge" class="hidden text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full inline-block mt-0.5"></p>
+          </div>
+        </div>
+
+        <form id="form-single" onsubmit="submitSingleBooking(event)" class="space-y-5">
+          <input type="text" name="website_url" id="single-hp" class="hp-field" tabindex="-1" autocomplete="off" />
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-5">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang / Program</label>
+              <select id="single-jenjang" onchange="recalcSinglePrice()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-blue-500"></select>
+            </div>
+            <div class="md:col-span-7">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Durasi Sesi (Pilih 1,5–3 Jam Lebih Hemat)</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="single_dur" value="60" checked onchange="onSingleDurOrDateChange()" class="peer hidden" />
+                  <div class="text-center py-2 px-1 rounded-xl border border-slate-300 text-xs font-bold peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">
+                    60 Mnt<span class="block text-[10px] font-normal opacity-80">1 Jam</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="single_dur" value="90" onchange="onSingleDurOrDateChange()" class="peer hidden" />
+                  <div class="text-center py-2 px-1 rounded-xl border border-slate-300 text-xs font-bold peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">
+                    90 Mnt<span class="block text-[10px] font-semibold text-emerald-600 peer-checked:text-emerald-200">1,5 Jam • Hemat</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="single_dur" value="120" onchange="onSingleDurOrDateChange()" class="peer hidden" />
+                  <div class="text-center py-2 px-1 rounded-xl border border-slate-300 text-xs font-bold peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">
+                    120 Mnt<span class="block text-[10px] font-semibold text-emerald-600 peer-checked:text-emerald-200">2 Jam • Hemat</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="single_dur" value="180" onchange="onSingleDurOrDateChange()" class="peer hidden" />
+                  <div class="text-center py-2 px-1 rounded-xl border border-slate-300 text-xs font-bold peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">
+                    180 Mnt<span class="block text-[10px] font-semibold text-emerald-600 peer-checked:text-emerald-200">3 Jam • Hemat</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tipe Kelas</label>
+              <select id="single-classtype" onchange="toggleSingleCount()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="Privat">Privat (1 Siswa)</option>
+                <option value="Semi-Privat">Semi-Privat (2–5 Siswa • Lebih Hemat)</option>
+              </select>
+            </div>
+            <div id="single-count-wrap" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Siswa</label>
+              <select id="single-count" onchange="recalcSinglePrice()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="2">2 Siswa (75% / anak • Hemat 25%)</option>
+                <option value="3">3 Siswa (65% / anak • Hemat 35%)</option>
+                <option value="4">4 Siswa (60% / anak • Hemat 40%)</option>
+                <option value="5">5 Siswa (55% / anak • Hemat 45%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Format Pertemuan</label>
+              <select id="single-format" onchange="toggleSingleLoc()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="Online (Google Meet)">Online (Google Meet)</option>
+                <option value="Offline (Home Visit)">Offline (Home Visit +Rp 10.000 / datang)</option>
+              </select>
+            </div>
+            <div id="single-loc-wrap" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Alamat / Area Rumah</label>
+              <input type="text" id="single-loc" placeholder="Contoh: Godean / Sleman (Radius ≤ 20 km)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+            </div>
+          </div>
+
+          <!-- PILIH TANGGAL & SLOT REAL-TIME -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-800">Pilih Tanggal & Jam Tersedia (07:00 – 22:00 WIB)</label>
+              <input type="date" id="single-date" onchange="onSingleDurOrDateChange()" required class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold bg-white" />
+            </div>
+            <div id="single-slots-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 pt-1">
+              <p class="col-span-full text-xs text-slate-500">Pilih tanggal terlebih dahulu untuk memuat jadwal kosong.</p>
+            </div>
+            <input type="hidden" id="single-selected-time" required />
+          </div>
+
+          <!-- DATA DIRI & PEMBAYARAN -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+              <input type="text" id="single-name" required placeholder="Nama panggilan / lengkap" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email Aktif (Untuk Link GMeet & Invoice)</label>
+              <input type="email" id="single-email" required placeholder="nama@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
+              <input type="tel" id="single-wa" required placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran (Setelah Di-ACC)</label>
+              <select id="single-pay" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="QRIS">QRIS (Scan Instan)</option>
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="Cash (Saat Pertemuan)">Cash (Saat Pertemuan Tatap Muka)</option>
+              </select>
+            </div>
+            <button type="submit" id="btn-submit-single" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
+              Ajukan Jadwal Les (1 Sesi) →
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: PAKET RUTIN MULTI-SESI (WAJIB LOGIN GOOGLE)           -->
+    <!-- ============================================================ -->
+    <section id="tab-paket" class="hidden space-y-6">
+      <div id="paket-login-gate" class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Case 2 • Wajib Login Google</span>
+        <h2 class="text-xl font-extrabold text-slate-900">Booking Paket Rutin Multi-Sesi</h2>
+        <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+          Untuk pemesanan beberapa pertemuan sekaligus (diskon otomatis hingga 15% untuk paket 4–20 sesi), silakan masuk dengan akun Google agar seluruh jadwal & fitur reschedule H-1 tersimpan rapi di Dashboard akunmu.
+        </p>
+        <div class="flex justify-center pt-2">
+          <div id="g_id_signin_paket"></div>
+        </div>
+      </div>
+
+      <div id="paket-form-card" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Susun Paket Jadwal Rutin</h2>
+            <p class="text-xs text-slate-500">Pilih pola hari, durasi sesi (60–180 menit), dan nikmati diskon paket multi-sesi hingga 15%.</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-slate-400">Total Paket</p>
+            <p id="paket-price-display" class="text-lg font-extrabold text-indigo-600">Rp 0</p>
+            <p id="paket-discount-badge" class="hidden text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full inline-block mt-0.5"></p>
+          </div>
+        </div>
+
+        <form id="form-paket" onsubmit="submitPaketBooking(event)" class="space-y-5">
+          <input type="text" name="website_url" id="paket-hp" class="hp-field" tabindex="-1" autocomplete="off" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang / Program</label>
+              <select id="paket-jenjang" onchange="recalcPaketPrice()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tipe Kelas</label>
+              <select id="paket-classtype" onchange="togglePaketCount()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="Privat">Privat (1 Siswa)</option>
+                <option value="Semi-Privat">Semi-Privat (2–5 Siswa)</option>
+              </select>
+            </div>
+            <div id="paket-count-wrap" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Siswa</label>
+              <select id="paket-count" onchange="recalcPaketPrice()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="2">2 Siswa (75% / anak)</option>
+                <option value="3">3 Siswa (65% / anak)</option>
+                <option value="4">4 Siswa (60% / anak)</option>
+                <option value="5">5 Siswa (55% / anak)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Format</label>
+              <select id="paket-format" onchange="recalcPaketPrice()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="Online (Google Meet)">Online (Google Meet)</option>
+                <option value="Offline (Home Visit)">Offline (Home Visit +Rp 10k/sesi)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Durasi per Sesi</label>
+              <select id="paket-dur" onchange="onPaketDurChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="60">60 Menit (1 Jam)</option>
+                <option value="90">90 Menit (1,5 Jam • Hemat)</option>
+                <option value="120">120 Menit (2 Jam • Hemat)</option>
+                <option value="180">180 Menit (3 Jam • Hemat)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Pertemuan</label>
+              <select id="paket-total-ses" onchange="recalcPaketPrice()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="4">4 Pertemuan (Diskon Paket 5%)</option>
+                <option value="8" selected>8 Pertemuan (Diskon Paket 10%)</option>
+                <option value="12">12 Pertemuan (Diskon Paket 15%)</option>
+                <option value="20">20 Pertemuan (Diskon Paket 15%)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- POLA HARI & JAM -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <label class="block text-xs font-bold text-slate-800">Pilih Pola Hari Rutin (Bisa lebih dari 1 hari):</label>
+            <div class="flex flex-wrap gap-2" id="paket-days-box">
+              <label class="cursor-pointer"><input type="checkbox" value="1" class="peer hidden day-cb" /><span class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white">Senin</span></label>
+              <label class="cursor-pointer"><input type="checkbox" value="2" class="peer hidden day-cb" /><span class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white">Selasa</span></label>
+              <label class="cursor-pointer"><input type="checkbox" value="3" class="peer hidden day-cb" /><span class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white">Rabu</span></label>
+              <label class="cursor-pointer"><input type="checkbox" value="4" class="peer hidden day-cb" /><span class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white">Kamis</span></label>
+              <label class="cursor-pointer"><input type="checkbox" value="5" class="peer hidden day-cb" /><span class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white">Jumat</span></label>
+              <label class="cursor-pointer"><input type="checkbox" value="6" class="peer hidden day-cb" /><span class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white">Sabtu</span></label>
+              <label class="cursor-pointer"><input type="checkbox" value="0" class="peer hidden day-cb" /><span class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white">Minggu</span></label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 items-end">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Mulai Dari Tanggal</label>
+                <input type="date" id="paket-start-date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Jam Mulai Default</label>
+                <select id="paket-default-time" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white font-semibold"></select>
+              </div>
+              <button type="button" onclick="generateAndCheckPaketDates()" class="py-2 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Generate & Cek Kalender
+              </button>
+            </div>
+
+            <div id="paket-sessions-preview" class="space-y-2 pt-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Aktif</label>
+              <input type="tel" id="paket-wa" required placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
+              <select id="paket-pay" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+                <option value="QRIS">QRIS</option>
+                <option value="Transfer Bank">Transfer Bank</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-submit-paket" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition">
+            Ajukan Paket Rutin Multi-Sesi →
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: BANK SOAL & MODUL                                     -->
+    <!-- ============================================================ -->
+    <section id="tab-modul" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Case 1B • Instan ke Email</span>
+        <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">Katalog Bank Soal & Modul Belajar</h2>
+        <p class="text-xs text-slate-500">Pilih modul PDF berpembahasan lengkap. Setelah pembayaran diverifikasi, link Google Drive otomatis dikirim ke email.</p>
+
+        <div id="modul-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+          <p class="text-xs text-slate-400">Memuat katalog modul...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: DASHBOARD PAKET SAYA & PORTAL RESCHEDULE H-1          -->
+    <!-- ============================================================ -->
+    <section id="tab-dashboard" class="hidden space-y-6">
+      <div id="guest-portal-card" class="hidden bg-white rounded-2xl border border-blue-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Portal Pesanan Guest</span>
+            <h3 id="guest-pkg-title" class="text-base font-extrabold text-slate-900 mt-1"></h3>
+          </div>
+          <span id="guest-pkg-status" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100"></span>
+        </div>
+        <div id="guest-sessions-list" class="space-y-2.5"></div>
+      </div>
+
+      <div id="dash-login-gate" class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-sm">
+        <h2 class="text-lg font-extrabold text-slate-900">Dashboard Paket & Perpustakaan Bank Soal</h2>
+        <p class="text-xs text-slate-500 max-w-md mx-auto">Masuk dengan Google untuk memantau sisa sesi paket rutin, melakukan reschedule mandiri (minimal H-1), dan mengakses seluruh modul Bank Soal yang pernah dibeli.</p>
+        <div class="flex justify-center pt-2">
+          <div id="g_id_signin_dash"></div>
+        </div>
+      </div>
+
+      <div id="dash-content" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">Paket & Jadwal Les Aktif</h3>
+            <button onclick="loadUserDashboard()" class="text-xs font-bold text-blue-600 hover:underline">↻ Segarkan</button>
+          </div>
+          <div id="dash-packages-list" class="space-y-4"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900">Perpustakaan Bank Soal Saya (Sinkronisasi Email)</h3>
+          <div id="dash-modules-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 5: PANEL ADMIN TUTOR (MONITORING BULANAN & ACC)          -->
+    <!-- ============================================================ -->
+    <section id="tab-admin" class="hidden space-y-6">
+
+      <!-- HEADER & FILTER BULAN -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-600 px-2.5 py-0.5 rounded-full">Dashboard Tutor</span>
+            <h2 class="text-lg font-extrabold mt-1">Monitoring Jam Mengajar & Pendapatan</h2>
+            <p class="text-xs text-slate-400">Rekap otomatis dari jadwal les lunas, penjualan bank soal, dan jadwal bimbel luar.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="month" id="admin-month-filter" onchange="renderAdminMonthlyStats()" class="bg-slate-800 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs font-bold focus:outline-none" />
+            <button onclick="loadAdminData()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold transition">↻</button>
+          </div>
+        </div>
+
+        <!-- 4 KARTU KPI BULANAN -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
+            <p class="text-[11px] text-slate-400 font-semibold">Total Jam Mengajar</p>
+            <p id="kpi-total-hours" class="text-2xl font-extrabold text-white mt-1">0 Jam</p>
+            <p id="kpi-hours-breakdown" class="text-[11px] text-blue-400 mt-1">Les: 0 jam • Bimbel: 0 jam</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
+            <p class="text-[11px] text-slate-400 font-semibold">Pendapatan Lunas (Bulan Ini)</p>
+            <p id="kpi-total-revenue" class="text-2xl font-extrabold text-emerald-400 mt-1">Rp 0</p>
+            <p id="kpi-rev-breakdown" class="text-[11px] text-slate-400 mt-1">Les: Rp 0 • Soal: Rp 0</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
+            <p class="text-[11px] text-slate-400 font-semibold">Tagihan Tertunda (Unpaid)</p>
+            <p id="kpi-pending-revenue" class="text-2xl font-extrabold text-amber-400 mt-1">Rp 0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Menunggu ACC / Pembayaran</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
+            <p class="text-[11px] text-slate-400 font-semibold">Antrean Perlu Tindakan</p>
+            <p id="kpi-action-count" class="text-2xl font-extrabold text-rose-400 mt-1">0 Item</p>
+            <p class="text-[11px] text-slate-400 mt-1">ACC / Konfirmasi Lunas</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANTREAN & DAFTAR PESANAN LES -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <h3 class="text-base font-extrabold text-slate-900">Kelola Booking Les (ACC & Konfirmasi Lunas)</h3>
+          <select id="admin-status-filter" onchange="renderAdminBookings()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold">
+            <option value="ALL">Semua Status</option>
+            <option value="MENUNGGU_ACC">Perlu ACC</option>
+            <option value="MENUNGGU_BAYAR">Menunggu Bayar</option>
+            <option value="LUNAS">Lunas</option>
+          </select>
+        </div>
+        <div id="admin-bookings-list" class="space-y-3"></div>
+      </div>
+
+      <!-- ORDER BANK SOAL MASUK -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 class="text-base font-extrabold text-slate-900">Order Bank Soal Masuk</h3>
+        <div id="admin-moduls-list" class="space-y-3"></div>
+      </div>
+
+      <!-- KELOLA BLOKIR JADWAL & BIMBEL LUAR -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h3 class="text-base font-extrabold text-slate-900">Blokir Jadwal Rutin & Jadwal Bimbel Luar</h3>
+          <p class="text-xs text-slate-500">Sinkron langsung dengan tab <code class="bg-slate-100 px-1 rounded">Blokir_Jadwal</code> di Google Sheets. Kategori <b>BIMBEL</b> otomatis dihitung ke total jam mengajar bulanan.</p>
+        </div>
+
+        <form onsubmit="submitNewBlock(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 items-end">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Jenis</label>
+            <select id="blk-jenis" onchange="toggleBlockInputType()" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white">
+              <option value="TANGGAL">Tanggal Tertentu</option>
+              <option value="RUTIN">Rutin Mingguan</option>
+            </select>
+          </div>
+          <div id="blk-date-wrap">
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Tanggal</label>
+            <input type="date" id="blk-date" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+          </div>
+          <div id="blk-day-wrap" class="hidden">
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Hari</label>
+            <select id="blk-day" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white">
+              <option value="Jumat">Jumat</option>
+              <option value="Senin">Senin</option>
+              <option value="Selasa">Selasa</option>
+              <option value="Rabu">Rabu</option>
+              <option value="Kamis">Kamis</option>
+              <option value="Sabtu">Sabtu</option>
+              <option value="Minggu">Minggu</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Mulai – Selesai</label>
+            <div class="flex gap-1">
+              <input type="time" id="blk-start" required class="w-1/2 rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs bg-white" />
+              <input type="time" id="blk-end" required class="w-1/2 rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Kategori & Ket.</label>
+            <div class="flex gap-1">
+              <select id="blk-kat" class="rounded-lg border border-slate-300 px-1.5 py-2 text-xs font-bold bg-white">
+                <option value="BIMBEL">BIMBEL</option>
+                <option value="IBADAH">IBADAH</option>
+                <option value="LIBUR">LIBUR</option>
+              </select>
+              <input type="text" id="blk-ket" placeholder="Keterangan" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" />
+            </div>
+          </div>
+          <button type="submit" class="py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            + Tambah Blokir
+          </button>
+        </form>
+
+        <div id="admin-blocks-list" class="space-y-2"></div>
+      </div>
+
+      <!-- PENGATURAN TARIF DINAMIS (60m, 90m, 120m, 180m) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Pengaturan Tarif Dinamis & Diskon Paket</h3>
+            <p class="text-xs text-slate-500">Perubahan langsung tersimpan ke tab <code class="bg-slate-100 px-1 rounded">Pengaturan_Tarif</code> di Google Sheets.</p>
+          </div>
+        </div>
+        <div id="admin-tarif-list" class="space-y-2.5 overflow-x-auto"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER DENGAN AKSES CEPAT TUTOR -->
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>© 2026 Warung Rumus • Sistem Jadwal Terintegrasi</span>
+      <button onclick="openTutorAccess()" class="text-slate-600 hover:text-blue-600 font-bold underline">
+        🔐 Akses Panel Tutor
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL CHECKOUT BANK SOAL -->
+  <div id="modal-modul" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-extrabold text-slate-900" id="mm-title">Beli Modul</h3>
+      <p class="text-xs text-slate-500" id="mm-price"></p>
+      <form onsubmit="submitModulOrder(event)" class="space-y-3">
+        <input type="text" name="website_url" id="mm-hp" class="hp-field" tabindex="-1" autocomplete="off" />
+        <input type="hidden" id="mm-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pembeli</label>
+          <input type="text" id="mm-name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Email Pengiriman Link Drive</label>
+          <input type="email" id="mm-email" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
+          <select id="mm-pay" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+            <option value="QRIS">QRIS</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-modul')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+          <button type="submit" id="btn-submit-modul" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Pesan Modul</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBAYARAN BANK SOAL (QRIS GOPAY MERCHANT & WA) -->
+  <div id="modal-modul-pay" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Order Berhasil Dibuat</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-1" id="mmp-order-id">MOD-000000</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-modul-pay')" class="text-slate-400 hover:text-slate-700 text-sm font-extrabold px-2 py-1">✕</button>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1 text-xs">
+        <p class="text-slate-500">Modul: <b class="text-slate-900" id="mmp-title">-</b></p>
+        <p class="text-slate-500">Email Penerima Link: <b class="text-slate-900" id="mmp-email">-</b></p>
+        <div class="pt-2 mt-2 border-t border-slate-200 flex items-center justify-between">
+          <span class="font-bold text-slate-700">Total Tagihan</span>
+          <span class="text-base font-extrabold text-blue-700" id="mmp-price">Rp 0</span>
+        </div>
+      </div>
+
+      <div id="mmp-body"></div>
+
+      <div class="pt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+        <span>Link Google Drive dikirim otomatis ke email setelah pembayaran diverifikasi.</span>
+        <button type="button" onclick="closeModal('modal-modul-pay')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 shrink-0">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RESCHEDULE SESI (MINIMAL H-1) -->
+  <div id="modal-resched" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-extrabold text-slate-900">Reschedule Sesi (Minimal H-1)</h3>
+      <p class="text-xs text-slate-500" id="mr-info"></p>
+      <input type="hidden" id="mr-session-id" />
+      <input type="hidden" id="mr-duration" />
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Tanggal Pengganti</label>
+        <input type="date" id="mr-date" onchange="loadReschedSlots()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Jam Kosong</label>
+        <select id="mr-time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold"></select>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-resched')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+        <button type="button" onclick="confirmReschedule()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Simpan Jadwal Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COUNTER-OFFER ADMIN -->
+  <div id="modal-offer" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-extrabold text-slate-900">Ajukan Ganti Jadwal ke Siswa</h3>
+      <p class="text-xs text-slate-500">Siswa akan menerima email persetujuan 1-klik. Jika setuju, langsung lanjut bayar tanpa ACC ulang.</p>
+      <input type="hidden" id="mo-pkg-id" />
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Sesi yang Disesuaikan</label>
+        <select id="mo-ses-id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Usulan</label>
+          <input type="date" id="mo-date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jam Usulan</label>
+          <input type="time" id="mo-time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-offer')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+        <button type="button" onclick="submitCounterOffer()" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Kirim Penawaran</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI UTAMA — GANTI DENGAN KREDENSIAL LIVE MILIKMU
+    // =========================================================================
+    const APP_CONFIG = {
+      APPS_SCRIPT_URL: 'ISI_WEB_APP_URL_APPS_SCRIPT_KAMU',
+      GOOGLE_CLIENT_ID: 'ISI_GOOGLE_CLIENT_ID_KAMU.apps.googleusercontent.com',
+      TUTOR_NAME: 'Warung Rumus',
+      QRIS_IMAGE_URL: './qris.png',
+      TUTOR_WA: '6281234567890' // Ganti dengan nomor WA-mu (awali 62)
+    };
+
+    let STATE = {
+      tarifMap: {},
+      modulList: [],
+      paymentInfo: '',
+      idToken: localStorage.getItem('les_id_token') || '',
+      user: JSON.parse(localStorage.getItem('les_user') || 'null'),
+      isAdmin: false,
+      paketDraftSessions: [],
+      guestToken: '',
+      adminCache: { packages: [], module_orders: [], raw_tarif: [], blocks: [] }
+    };
+
+    // =========================================================================
+    // INISIALISASI HALAMAN & GOOGLE IDENTITY SERVICES
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('brand-title').textContent = APP_CONFIG.TUTOR_NAME;
+      document.getElementById('admin-month-filter').value = new Date().toISOString().slice(0, 7);
+      populateDefaultTimes();
+
+      if (APP_CONFIG.APPS_SCRIPT_URL.startsWith('ISI_')) {
+        document.getElementById('config-warning').classList.remove('hidden');
+      } else {
+        await initBackendData();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('pkg') && params.get('token')) {
+        STATE.guestToken = params.get('token');
+        switchTab('dashboard');
+        loadGuestBooking(params.get('pkg'), params.get('token'));
+      }
+
+      if (STATE.user && STATE.idToken) {
+        applyLoggedInUI();
+        loadUserDashboard();
+      }
+    });
+
+    window.onload = function () {
+      if (window.google && !APP_CONFIG.GOOGLE_CLIENT_ID.startsWith('ISI_')) {
+        google.accounts.id.initialize({
+          client_id: APP_CONFIG.GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredentialResponse
+        });
+        ['g_id_signin_header', 'g_id_signin_paket', 'g_id_signin_dash'].forEach(elId => {
+          const el = document.getElementById(elId);
+          if (el) google.accounts.id.renderButton(el, { theme: 'outline', size: 'medium', shape: 'pill' });
+        });
+      }
+    };
+
+    async function handleGoogleCredentialResponse(response) {
+      STATE.idToken = response.credential;
+      const payload = JSON.parse(atob(response.credential.split('.')[1]));
+      STATE.user = { email: payload.email, name: payload.name, picture: payload.picture };
+      localStorage.setItem('les_id_token', STATE.idToken);
+      localStorage.setItem('les_user', JSON.stringify(STATE.user));
+      applyLoggedInUI();
+      showToast(`Selamat datang, ${STATE.user.name}!`, 'bg-emerald-600');
+      await initBackendData();
+      await loadUserDashboard();
+    }
+
+    function applyLoggedInUI() {
+      document.getElementById('g_id_signin_header').classList.add('hidden');
+      document.getElementById('user-profile-pill').classList.remove('hidden');
+      document.getElementById('user-avatar').src = STATE.user.picture || '';
+      document.getElementById('user-name-label').textContent = STATE.user.name;
+
+      document.getElementById('paket-login-gate').classList.add('hidden');
+      document.getElementById('paket-form-card').classList.remove('hidden');
+      document.getElementById('dash-login-gate').classList.add('hidden');
+      document.getElementById('dash-content').classList.remove('hidden');
+
+      document.getElementById('single-name').value = STATE.user.name;
+      document.getElementById('single-email').value = STATE.user.email;
+    }
+
+    function openTutorAccess() {
+      if (STATE.isAdmin) {
+        switchTab('admin');
+      } else if (!STATE.idToken) {
+        showToast('Silakan klik "Sign in with Google" di pojok kanan atas menggunakan email Admin.', 'bg-blue-600');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showToast('Akun Google yang sedang login tidak terdaftar sebagai ADMIN_EMAIL di Sheets.', 'bg-rose-600');
+      }
+    }
+
+    function logoutGoogle() {
+      localStorage.removeItem('les_id_token');
+      localStorage.removeItem('les_user');
+      location.reload();
+    }
+
+    // =========================================================================
+    // KOMUNIKASI API GOOGLE APPS SCRIPT
+    // =========================================================================
+    async function apiGet(params) {
+      const qs = new URLSearchParams(params).toString();
+      const res = await fetch(`${APP_CONFIG.APPS_SCRIPT_URL}?${qs}`);
+      return res.json();
+    }
+
+    async function apiPost(body) {
+      const res = await fetch(APP_CONFIG.APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+      return res.json();
+    }
+
+    async function initBackendData() {
+      try {
+        const res = await apiGet({ action: 'init', id_token: STATE.idToken });
+        if (!res.ok) return;
+        STATE.tarifMap = res.tarifMap || {};
+        STATE.modulList = res.modul || [];
+        STATE.paymentInfo = res.payment_info || '';
+        STATE.isAdmin = Boolean(res.is_admin);
+
+        if (STATE.isAdmin) {
+          document.getElementById('btn-admin-nav').classList.remove('hidden');
+        }
+
+        const jenjangKeys = Object.keys(STATE.tarifMap).filter(
+          k => !k.startsWith('MULTIPLIER_') && !k.startsWith('PAKET_') && k !== 'HOME_VISIT'
+        );
+        ['single-jenjang', 'paket-jenjang'].forEach(selId => {
+          const sel = document.getElementById(selId);
+          sel.innerHTML = jenjangKeys.map(k => `<option value="${k}">${STATE.tarifMap[k].label}</option>`).join('');
+        });
+
+        recalcSinglePrice();
+        recalcPaketPrice();
+        renderModulCatalog();
+      } catch (err) {
+        showToast('Gagal memuat data dari Google Sheets.', 'bg-rose-600');
+      }
+    }
+
+    // =========================================================================
+    // KALKULATOR HARGA, DISKON DURASI & DISKON PAKET MULTI-SESI
+    // =========================================================================
+    function computeClientPriceDetail(jenjang, classType, count, format, dur, sessions) {
+      const base = STATE.tarifMap[jenjang];
+      if (!base) return { total: 0, savings: 0, pkgDiscountPct: 0 };
+
+      const durNum = Number(dur);
+      const cntNum = Number(count);
+      const sesNum = Number(sessions);
+
+      const baseRate = Number(base[`val${durNum}`] || 0);
+      const mult = classType === 'Privat' ? 1 : Number(STATE.tarifMap[`MULTIPLIER_${cntNum}`]?.val60 || 0.7);
+      const perStudent = Math.round(baseRate * mult);
+
+      let pkgMult = 1;
+      if (sesNum >= 12) pkgMult = Number(STATE.tarifMap['PAKET_12']?.val60 || 0.85);
+      else if (sesNum >= 8) pkgMult = Number(STATE.tarifMap['PAKET_8']?.val60 || 0.90);
+      else if (sesNum >= 4) pkgMult = Number(STATE.tarifMap['PAKET_4']?.val60 || 0.95);
+
+      const discountedTuition = Math.round(perStudent * cntNum * pkgMult);
+      const isOff = format.toLowerCase().includes('offline') || format.toLowerCase().includes('home');
+      const hv = isOff ? Number(STATE.tarifMap['HOME_VISIT']?.val60 || 10000) : 0;
+      const total = (discountedTuition + hv) * sesNum;
+
+      // Hitung total penghematan (gabungan hemat durasi >60m + hemat paket multi-sesi)
+      const normalBasePerHour = Number(base.val60 || 0);
+      const normalLinearPerStudent = Math.round(normalBasePerHour * (durNum / 60) * mult);
+      const normalTotal = ((normalLinearPerStudent * cntNum) + hv) * sesNum;
+      const savings = Math.max(0, normalTotal - total);
+      const pkgDiscountPct = Math.round((1 - pkgMult) * 100);
+
+      return { total, savings, pkgDiscountPct };
+    }
+
+    function recalcSinglePrice() {
+      const j = document.getElementById('single-jenjang').value;
+      const ct = document.getElementById('single-classtype').value;
+      const cnt = ct === 'Privat' ? 1 : document.getElementById('single-count').value;
+      const fmt = document.getElementById('single-format').value;
+      const dur = document.querySelector('input[name="single_dur"]:checked').value;
+      const { total, savings } = computeClientPriceDetail(j, ct, cnt, fmt, dur, 1);
+
+      document.getElementById('single-price-display').textContent = formatRupiah(total);
+      const badge = document.getElementById('single-discount-badge');
+      if (savings > 0) {
+        badge.textContent = `Hemat ${formatRupiah(savings)} dibanding tarif 60 mnt`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function recalcPaketPrice() {
+      const j = document.getElementById('paket-jenjang').value;
+      const ct = document.getElementById('paket-classtype').value;
+      const cnt = ct === 'Privat' ? 1 : document.getElementById('paket-count').value;
+      const fmt = document.getElementById('paket-format').value;
+      const dur = document.getElementById('paket-dur').value;
+      const ses = document.getElementById('paket-total-ses').value;
+      const { total, savings, pkgDiscountPct } = computeClientPriceDetail(j, ct, cnt, fmt, dur, ses);
+
+      document.getElementById('paket-price-display').textContent = formatRupiah(total);
+      const badge = document.getElementById('paket-discount-badge');
+      if (savings > 0 || pkgDiscountPct > 0) {
+        const parts = [];
+        if (pkgDiscountPct > 0) parts.push(`Diskon Paket ${pkgDiscountPct}%`);
+        if (savings > 0) parts.push(`Total Hemat ${formatRupiah(savings)}`);
+        badge.textContent = parts.join(' • ');
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // CASE 1A: BOOKING 1 SESI (GUEST)
+    // =========================================================================
+    function toggleSingleCount() {
+      const isSemi = document.getElementById('single-classtype').value === 'Semi-Privat';
+      document.getElementById('single-count-wrap').classList.toggle('hidden', !isSemi);
+      recalcSinglePrice();
+    }
+
+    function toggleSingleLoc() {
+      const isOff = document.getElementById('single-format').value.includes('Offline');
+      document.getElementById('single-loc-wrap').classList.toggle('hidden', !isOff);
+      recalcSinglePrice();
+    }
+
+    async function onSingleDurOrDateChange() {
+      recalcSinglePrice();
+      const dateVal = document.getElementById('single-date').value;
+      if (!dateVal) return;
+      const dur = document.querySelector('input[name="single_dur"]:checked').value;
+      const grid = document.getElementById('single-slots-grid');
+      grid.innerHTML = `<p class="col-span-full text-xs text-blue-600 font-semibold">Mengecek slot kosong berdurasi ${dur} menit...</p>`;
+
+      const res = await apiGet({ action: 'availability', dates: JSON.stringify([dateVal]), duration: dur });
+      if (!res.ok) {
+        grid.innerHTML = `<p class="col-span-full text-xs text-rose-600">${res.error}</p>`;
+        return;
+      }
+
+      const slots = res.slots[dateVal] || [];
+      document.getElementById('single-selected-time').value = '';
+      grid.innerHTML = slots.map(s => `
+        <button type="button" ${s.available ? '' : 'disabled'} onclick="selectSingleTime('${s.time}', this)"
+          class="slot-btn py-2 rounded-lg text-xs font-bold border transition ${s.available ? 'bg-white border-slate-300 hover:border-blue-500 text-slate-800' : 'bg-slate-100 border-slate-200 text-slate-400 line-through cursor-not-allowed'}">
+          ${s.time}
+        </button>
+      `).join('');
+    }
+
+    function selectSingleTime(timeStr, btn) {
+      document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600'));
+      btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+      document.getElementById('single-selected-time').value = timeStr;
+    }
+
+    async function submitSingleBooking(e) {
+      e.preventDefault();
+      const timeStr = document.getElementById('single-selected-time').value;
+      if (!timeStr) return showToast('Pilih jam tersedia terlebih dahulu.', 'bg-amber-600');
+
+      const btn = document.getElementById('btn-submit-single');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim Pengajuan...';
+
+      const ct = document.getElementById('single-classtype').value;
+      const res = await apiPost({
+        action: 'create_booking',
+        website_url: document.getElementById('single-hp').value,
+        student_name: document.getElementById('single-name').value,
+        student_email: document.getElementById('single-email').value,
+        student_wa: document.getElementById('single-wa').value,
+        jenjang: document.getElementById('single-jenjang').value,
+        class_type: ct,
+        student_count: ct === 'Privat' ? 1 : Number(document.getElementById('single-count').value),
+        format: document.getElementById('single-format').value,
+        location_note: document.getElementById('single-loc').value,
+        duration_min: Number(document.querySelector('input[name="single_dur"]:checked').value),
+        payment_method: document.getElementById('single-pay').value,
+        sessions: [{ date_str: document.getElementById('single-date').value, start_time: timeStr }]
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Ajukan Jadwal Les (1 Sesi) →';
+
+      if (res.ok) {
+        showToast(`Berhasil! ID ${res.package_id} terkirim ke Telegram tutor. Cek email setelah di-ACC.`, 'bg-emerald-600');
+        e.target.reset();
+        recalcSinglePrice();
+      } else {
+        showToast(res.error || 'Gagal mengajukan jadwal.', 'bg-rose-600');
+      }
+    }
+
+    // =========================================================================
+    // CASE 2: PAKET RUTIN MULTI-SESI
+    // =========================================================================
+    function togglePaketCount() {
+      const isSemi = document.getElementById('paket-classtype').value === 'Semi-Privat';
+      document.getElementById('paket-count-wrap').classList.toggle('hidden', !isSemi);
+      recalcPaketPrice();
+    }
+
+    function onPaketDurChange() {
+      recalcPaketPrice();
+      if (STATE.paketDraftSessions.length > 0) {
+        generateAndCheckPaketDates();
+      }
+    }
+
+    function populateDefaultTimes() {
+      const sel = document.getElementById('paket-default-time');
+      let opts = '';
+      for (let h = 7; h <= 20; h++) {
+        ['00', '30'].forEach(m => {
+          const t = `${String(h).padStart(2, '0')}:${m}`;
+          opts += `<option value="${t}" ${t === '16:00' ? 'selected' : ''}>${t} WIB</option>`;
+        });
+      }
+      sel.innerHTML = opts;
+    }
+
+    async function generateAndCheckPaketDates() {
+      const checkedDays = Array.from(document.querySelectorAll('.day-cb:checked')).map(cb => Number(cb.value));
+      const startStr = document.getElementById('paket-start-date').value;
+      const totalSes = Number(document.getElementById('paket-total-ses').value);
+      const defTime = document.getElementById('paket-default-time').value;
+      const dur = Number(document.getElementById('paket-dur').value);
+
+      if (checkedDays.length === 0 || !startStr) {
+        return showToast('Pilih minimal 1 hari rutin dan tanggal mulai.', 'bg-amber-600');
+      }
+
+      const generated = [];
+      let cursor = new Date(`${startStr}T00:00:00`);
+      while (generated.length < totalSes) {
+        if (checkedDays.includes(cursor.getDay())) {
+          generated.push({ date_str: cursor.toISOString().slice(0, 10), start_time: defTime, available: true });
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      const box = document.getElementById('paket-sessions-preview');
+      box.innerHTML = `<p class="text-xs text-indigo-600 font-semibold">Mengecek seluruh tanggal untuk durasi ${dur} menit...</p>`;
+
+      const uniqueDates = [...new Set(generated.map(g => g.date_str))];
+      const res = await apiGet({ action: 'availability', dates: JSON.stringify(uniqueDates), duration: dur });
+      if (res.ok) {
+        generated.forEach(item => {
+          const daySlots = res.slots[item.date_str] || [];
+          const match = daySlots.find(s => s.time === item.start_time);
+          item.available = match ? match.available : false;
+        });
+      }
+
+      STATE.paketDraftSessions = generated;
+      renderPaketDraftList();
+    }
+
+    function renderPaketDraftList() {
+      const box = document.getElementById('paket-sessions-preview');
+      box.innerHTML = STATE.paketDraftSessions.map((s, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border ${s.available ? 'bg-white border-slate-200' : 'bg-rose-50 border-rose-300'} text-xs">
+          <div class="font-bold text-slate-800">
+            Sesi ${idx + 1}: <input type="date" value="${s.date_str}" onchange="updateDraftSession(${idx}, this.value, null)" class="border rounded px-1.5 py-0.5 text-xs ml-1" />
+            <input type="time" value="${s.start_time}" onchange="updateDraftSession(${idx}, null, this.value)" class="border rounded px-1.5 py-0.5 text-xs ml-1" />
+          </div>
+          <span class="font-bold ${s.available ? 'text-emerald-600' : 'text-rose-600'}">
+            ${s.available ? '✓ Tersedia' : '⚠️ Bentrok / Diblokir (Ganti)'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    async function updateDraftSession(idx, newDate, newTime) {
+      if (newDate) STATE.paketDraftSessions[idx].date_str = newDate;
+      if (newTime) STATE.paketDraftSessions[idx].start_time = newTime;
+      const dur = Number(document.getElementById('paket-dur').value);
+      const res = await apiGet({ action: 'availability', dates: JSON.stringify([STATE.paketDraftSessions[idx].date_str]), duration: dur });
+      if (res.ok) {
+        const match = (res.slots[STATE.paketDraftSessions[idx].date_str] || []).find(s => s.time === STATE.paketDraftSessions[idx].start_time);
+        STATE.paketDraftSessions[idx].available = match ? match.available : false;
+      }
+      renderPaketDraftList();
+    }
+
+    async function submitPaketBooking(e) {
+      e.preventDefault();
+      if (!STATE.idToken) return showToast('Silakan Login Google terlebih dahulu.', 'bg-amber-600');
+      if (STATE.paketDraftSessions.length === 0) return showToast('Klik Generate & Cek Kalender dulu.', 'bg-amber-600');
+      if (STATE.paketDraftSessions.some(s => !s.available)) {
+        return showToast('Masih ada sesi yang bentrok di kalender. Sesuaikan tanggalnya dulu.', 'bg-rose-600');
+      }
+
+      const btn = document.getElementById('btn-submit-paket');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim Paket...';
+
+      const ct = document.getElementById('paket-classtype').value;
+      const res = await apiPost({
+        action: 'create_booking',
+        id_token: STATE.idToken,
+        website_url: document.getElementById('paket-hp').value,
+        student_name: STATE.user.name,
+        student_email: STATE.user.email,
+        student_wa: document.getElementById('paket-wa').value,
+        jenjang: document.getElementById('paket-jenjang').value,
+        class_type: ct,
+        student_count: ct === 'Privat' ? 1 : Number(document.getElementById('paket-count').value),
+        format: document.getElementById('paket-format').value,
+        duration_min: Number(document.getElementById('paket-dur').value),
+        payment_method: document.getElementById('paket-pay').value,
+        sessions: STATE.paketDraftSessions.map(s => ({ date_str: s.date_str, start_time: s.start_time }))
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Ajukan Paket Rutin Multi-Sesi →';
+
+      if (res.ok) {
+        showToast(`Paket ${res.package_id} berhasil diajukan!`, 'bg-emerald-600');
+        switchTab('dashboard');
+        loadUserDashboard();
+      } else {
+        showToast(res.error || 'Gagal mengajukan paket.', 'bg-rose-600');
+      }
+    }
+
+    // =========================================================================
+    // CASE 1B: BANK SOAL & MODUL + MODAL QRIS GOPAY MERCHANT
+    // =========================================================================
+    function renderModulCatalog() {
+      const grid = document.getElementById('modul-grid');
+      if (STATE.modulList.length === 0) {
+        grid.innerHTML = '<p class="text-xs text-slate-500 col-span-full">Belum ada modul aktif di tab Bank_Soal.</p>';
+        return;
+      }
+      grid.innerHTML = STATE.modulList.map(m => `
+        <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between bg-slate-50/50 hover:bg-white transition">
+          <div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700">${m.category}</span>
+            <h3 class="font-extrabold text-sm text-slate-900 mt-2">${m.title}</h3>
+            <p class="text-xs text-slate-500 mt-1">${m.pages} Halaman • PDF + Pembahasan</p>
+          </div>
+          <div class="pt-4 mt-4 border-t border-slate-200 flex items-center justify-between">
+            <span class="font-extrabold text-sm text-emerald-700">${formatRupiah(m.price)}</span>
+            <button onclick="openModulCheckout('${m.modul_id}', '${m.title.replace(/'/g, "\\'")}', ${m.price})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              Beli Modul
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openModulCheckout(id, title, price) {
+      document.getElementById('mm-id').value = id;
+      document.getElementById('mm-title').textContent = title;
+      document.getElementById('mm-price').textContent = `Harga: ${formatRupiah(price)}`;
+      if (STATE.user) {
+        document.getElementById('mm-name').value = STATE.user.name;
+        document.getElementById('mm-email').value = STATE.user.email;
+      }
+      document.getElementById('modal-modul').classList.replace('hidden', 'flex');
+    }
+
+    async function submitModulOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-modul');
+      btn.disabled = true;
+      btn.textContent = 'Memproses Order...';
+
+      const modulTitle = document.getElementById('mm-title').textContent;
+      const buyerName = document.getElementById('mm-name').value;
+      const buyerEmail = document.getElementById('mm-email').value;
+      const paymentMethod = document.getElementById('mm-pay').value;
+
+      const res = await apiPost({
+        action: 'order_modul',
+        website_url: document.getElementById('mm-hp').value,
+        modul_id: document.getElementById('mm-id').value,
+        buyer_name: buyerName,
+        buyer_email: buyerEmail,
+        payment_method: paymentMethod
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Pesan Modul';
+      closeModal('modal-modul');
+
+      if (res.ok) {
+        openModulPaymentModal({
+          orderId: res.order_id,
+          title: modulTitle,
+          price: res.price,
+          buyerName,
+          buyerEmail,
+          paymentMethod
+        });
+      } else {
+        showToast(res.error || 'Gagal memproses order.', 'bg-rose-600');
+      }
+    }
+
+    function openModulPaymentModal({ orderId, title, price, buyerName, buyerEmail, paymentMethod }) {
+      document.getElementById('mmp-order-id').textContent = orderId;
+      document.getElementById('mmp-title').textContent = title;
+      document.getElementById('mmp-email').textContent = buyerEmail;
+      document.getElementById('mmp-price').textContent = formatRupiah(price);
+
+      const isQris = String(paymentMethod).toUpperCase().includes('QRIS');
+      const waText = encodeURIComponent(
+        `Halo Kak, saya ${buyerName} sudah melakukan pembayaran (${paymentMethod}) untuk pembelian Bank Soal Warung Rumus:\n` +
+        `• ID Order: ${orderId}\n` +
+        `• Modul: ${title}\n` +
+        `• Nominal: ${formatRupiah(price)}\n` +
+        `• Email: ${buyerEmail}\n\n` +
+        `Berikut bukti pembayarannya:`
+      );
+
+      const bodyEl = document.getElementById('mmp-body');
+      if (isQris) {
+        bodyEl.innerHTML = `
+          <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-4 space-y-3 text-center">
+            <p class="text-xs font-extrabold text-amber-900">Scan QRIS GoPay Merchant di Bawah Ini</p>
+            <div class="bg-white p-3 rounded-xl border border-amber-200 inline-block mx-auto shadow-sm">
+              <img src="${APP_CONFIG.QRIS_IMAGE_URL}" alt="Kode QRIS GoPay Merchant" class="w-48 h-48 object-contain mx-auto" />
+            </div>
+            <p class="text-xs text-slate-600">
+              Masukkan nominal transfer pas sesuai tagihan: <b class="text-slate-900">${formatRupiah(price)}</b>.
+            </p>
+            <p class="text-[11px] text-amber-800 bg-white border border-amber-200 rounded-lg px-2.5 py-1.5 text-left">
+              ℹ️ Nama merchant QRIS yang muncul: <b>Warung Senja</b> (akun pembayaran resmi Warung Rumus).
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <a href="${APP_CONFIG.QRIS_IMAGE_URL}" download="QRIS-${orderId}.png" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs text-center">
+                ⬇️ Simpan Gambar QRIS
+              </a>
+              <a href="https://wa.me/${APP_CONFIG.TUTOR_WA}?text=${waText}" target="_blank" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center shadow-sm">
+                💬 Kirim Bukti ke WhatsApp
+              </a>
+            </div>
+          </div>
+        `;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-4 space-y-3 text-xs">
+            <p class="font-extrabold text-amber-900">Instruksi Pembayaran (${paymentMethod})</p>
+            <p class="text-slate-700 bg-white p-3 rounded-lg border border-amber-200 leading-relaxed">
+              ${STATE.paymentInfo || 'Silakan transfer sesuai nominal tagihan lalu kirimkan bukti pembayaran ke WhatsApp admin.'}
+            </p>
+            <a href="https://wa.me/${APP_CONFIG.TUTOR_WA}?text=${waText}" target="_blank" class="block w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center shadow-sm">
+              💬 Kirim Bukti ke WhatsApp
+            </a>
+          </div>
+        `;
+      }
+
+      document.getElementById('modal-modul-pay').classList.replace('hidden', 'flex');
+    }
+
+    // =========================================================================
+    // DASHBOARD MURID, QRIS BOX & RESCHEDULE H-1
+    // =========================================================================
+    async function loadUserDashboard() {
+      if (!STATE.idToken) return;
+      const res = await apiGet({ action: 'dashboard', id_token: STATE.idToken });
+      if (!res.ok) return;
+
+      const pkgBox = document.getElementById('dash-packages-list');
+      pkgBox.innerHTML = res.packages.length === 0
+        ? '<p class="text-xs text-slate-500">Belum ada riwayat paket les.</p>'
+        : res.packages.map(p => renderPackageCardHTML(p)).join('');
+
+      const modBox = document.getElementById('dash-modules-list');
+      modBox.innerHTML = res.modules.length === 0
+        ? '<p class="text-xs text-slate-500 col-span-full">Belum ada modul Bank Soal yang terverifikasi untuk email ini.</p>'
+        : res.modules.map(m => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">${m.title}</p>
+              <p class="text-[11px] text-slate-500">ID: ${m.order_id} • Cek Gmail untuk tautan Drive</p>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-1 rounded bg-emerald-100 text-emerald-700">TERKIRIM</span>
+          </div>
+        `).join('');
+    }
+
+    async function loadGuestBooking(pkgId, token) {
+      const res = await apiGet({ action: 'guest_booking', pkg: pkgId, token });
+      if (!res.ok) return showToast(res.error, 'bg-rose-600');
+      const card = document.getElementById('guest-portal-card');
+      card.classList.remove('hidden');
+      document.getElementById('guest-pkg-title').textContent = `${res.package.package_id} • ${res.package.jenjang}`;
+      document.getElementById('guest-pkg-status').textContent = res.package.status;
+      document.getElementById('guest-sessions-list').innerHTML = renderPackageCardHTML(res.package);
+    }
+
+    function renderPackageCardHTML(p) {
+      const sessionsHTML = p.sessions.map(s => {
+        const startMs = new Date(`${s.date_str}T${s.start_time}:00+07:00`).getTime();
+        const hoursLeft = (startMs - Date.now()) / 3600000;
+        const canResched = p.status === 'LUNAS' && hoursLeft >= 24 && p.reschedule_used < p.reschedule_quota;
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <div>
+              <span class="font-bold text-slate-800">Sesi ${s.session_number}:</span> ${s.date_str} (${s.start_time}–${s.end_time})
+              ${s.gmeet_link && s.gmeet_link.startsWith('http') ? `<a href="${s.gmeet_link}" target="_blank" class="ml-2 text-blue-600 font-bold underline">Link GMeet</a>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold text-slate-500">${s.status}</span>
+              ${canResched
+                ? `<button onclick="openReschedModal('${s.session_id}', '${s.date_str} ${s.start_time}', ${p.duration_min})" class="px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-bold hover:bg-blue-700">Reschedule (H-${Math.floor(hoursLeft / 24)})</button>`
+                : (p.status === 'LUNAS' ? `<span class="text-[10px] text-slate-400 font-semibold">Terkunci (&lt; H-1)</span>` : '')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const isQris = String(p.payment_method).toUpperCase().includes('QRIS');
+      const waText = encodeURIComponent(`Halo Kak, saya sudah bayar (${p.payment_method}) untuk ID ${p.package_id} (Warung Rumus) sebesar ${formatRupiah(p.total_price)}. Berikut bukti pembayarannya:`);
+
+      const paymentBoxHTML = p.status === 'MENUNGGU_BAYAR' ? `
+        <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-amber-900">Jadwal Sudah Di-ACC • Silakan Selesaikan Pembayaran</p>
+              <p class="text-[11px] text-amber-800">Batas konfirmasi: <b>${p.payment_deadline || 'Maks. 12 jam'}</b></p>
+            </div>
+            <span class="text-sm font-extrabold text-blue-700">${formatRupiah(p.total_price)}</span>
+          </div>
+          ${isQris ? `
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-white p-3.5 rounded-xl border border-amber-200">
+              <img src="${APP_CONFIG.QRIS_IMAGE_URL}" alt="Kode QRIS Pembayaran" class="w-44 h-44 object-contain rounded-lg border border-slate-200 p-1 bg-white" />
+              <div class="space-y-2 text-xs text-slate-600">
+                <p class="font-bold text-slate-900">Scan QRIS menggunakan m-Banking atau e-Wallet</p>
+                <p>Masukkan nominal transfer sesuai tagihan: <b class="text-slate-900">${formatRupiah(p.total_price)}</b>.</p>
+                <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
+                  ℹ️ Nama merchant QRIS yang muncul: <b>Warung Senja</b> (akun pembayaran resmi Warung Rumus).
+                </p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <a href="${APP_CONFIG.QRIS_IMAGE_URL}" download="QRIS-${p.package_id}.png" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-[11px]">
+                    ⬇️ Simpan Gambar QRIS
+                  </a>
+                  <a href="https://wa.me/${APP_CONFIG.TUTOR_WA}?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">
+                    💬 Kirim Bukti ke WhatsApp
+                  </a>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-white p-3 rounded-xl border border-amber-200 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <span>Metode dipilih: <b>${p.payment_method}</b>. Cek instruksi di email atau konfirmasi langsung ke WhatsApp.</span>
+              <a href="https://wa.me/${APP_CONFIG.TUTOR_WA}?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">
+                💬 Konfirmasi via WhatsApp
+              </a>
+            </div>
+          `}
+        </div>
+      ` : '';
+
+      return `
+        <div class="rounded-xl border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold text-slate-900">${p.package_id} — ${p.jenjang} (${p.class_type})</span>
+              <p class="text-[11px] text-slate-500">${p.total_sessions} Sesi × ${p.duration_min} mnt • ${p.format} • Kuota Reschedule: ${p.reschedule_used}/${p.reschedule_quota}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700">${p.status}</span>
+          </div>
+          ${paymentBoxHTML}
+          <div class="space-y-1.5">${sessionsHTML}</div>
+        </div>
+      `;
+    }
+
+    function openReschedModal(sesId, info, dur) {
+      document.getElementById('mr-session-id').value = sesId;
+      document.getElementById('mr-duration').value = dur;
+      document.getElementById('mr-info').textContent = `Jadwal saat ini: ${info}`;
+      document.getElementById('mr-time').innerHTML = '<option value="">Pilih tanggal dulu</option>';
+      document.getElementById('modal-resched').classList.replace('hidden', 'flex');
+    }
+
+    async function loadReschedSlots() {
+      const dateStr = document.getElementById('mr-date').value;
+      const dur = document.getElementById('mr-duration').value;
+      if (!dateStr) return;
+      const res = await apiGet({ action: 'availability', dates: JSON.stringify([dateStr]), duration: dur });
+      const sel = document.getElementById('mr-time');
+      if (!res.ok) return;
+      const avail = (res.slots[dateStr] || []).filter(s => s.available);
+      sel.innerHTML = avail.length === 0
+        ? '<option value="">Penuh di tanggal ini</option>'
+        : avail.map(s => `<option value="${s.time}">${s.time} WIB</option>`).join('');
+    }
+
+    async function confirmReschedule() {
+      const sesId = document.getElementById('mr-session-id').value;
+      const newDate = document.getElementById('mr-date').value;
+      const newTime = document.getElementById('mr-time').value;
+      if (!newDate || !newTime) return showToast('Pilih tanggal & jam pengganti.', 'bg-amber-600');
+
+      const res = await apiPost({
+        action: 'reschedule_session',
+        session_id: sesId,
+        new_date_str: newDate,
+        new_start_time: newTime,
+        id_token: STATE.idToken,
+        token: STATE.guestToken
+      });
+
+      closeModal('modal-resched');
+      if (res.ok) {
+        showToast('Jadwal berhasil dipindahkan & Google Calendar diperbarui!', 'bg-emerald-600');
+        loadUserDashboard();
+      } else {
+        showToast(res.error || 'Gagal reschedule.', 'bg-rose-600');
+      }
+    }
+
+    // =========================================================================
+    // PANEL ADMIN TUTOR (MONITORING BULANAN, BLOKIR JADWAL, TARIF 4 DURASI)
+    // =========================================================================
+    async function loadAdminData() {
+      if (!STATE.idToken) return;
+      const res = await apiGet({ action: 'admin_data', id_token: STATE.idToken });
+      if (!res.ok) return showToast(res.error, 'bg-rose-600');
+
+      STATE.adminCache = res;
+      renderAdminMonthlyStats();
+      renderAdminBookings();
+      renderAdminModuls();
+      renderAdminBlocks();
+      renderAdminTarif();
+    }
+
+    function renderAdminMonthlyStats() {
+      const targetMonth = document.getElementById('admin-month-filter').value;
+      const { packages, module_orders, blocks } = STATE.adminCache;
+
+      let lesMinutes = 0;
+      let bimbelMinutes = 0;
+      let lesRevenue = 0;
+      let modulRevenue = 0;
+      let pendingRevenue = 0;
+      let pendingActions = 0;
+
+      packages.forEach(p => {
+        if (p.status === 'MENUNGGU_ACC' || p.status === 'MENUNGGU_BAYAR') {
+          pendingActions++;
+          if (String(p.created_at).startsWith(targetMonth)) {
+            pendingRevenue += Number(p.total_price || 0);
+          }
+        }
+
+        if (p.status === 'LUNAS') {
+          const sessionsInMonth = p.sessions.filter(s => String(s.date_str).startsWith(targetMonth));
+          lesMinutes += sessionsInMonth.length * Number(p.duration_min || 60);
+
+          if (p.total_sessions > 0 && sessionsInMonth.length > 0) {
+            lesRevenue += Math.round((Number(p.total_price) / p.total_sessions) * sessionsInMonth.length);
+          }
+        }
+      });
+
+      blocks.forEach(b => {
+        if (b.aktif && b.kategori === 'BIMBEL' && b.jenis === 'TANGGAL' && String(b.hari_tanggal).startsWith(targetMonth)) {
+          const [sh, sm] = b.jam_mulai.split(':').map(Number);
+          const [eh, em] = b.jam_selesai.split(':').map(Number);
+          const diff = (eh * 60 + em) - (sh * 60 + sm);
+          if (diff > 0) bimbelMinutes += diff;
+        }
+      });
+
+      module_orders.forEach(m => {
+        if (m.status === 'MENUNGGU_VERIFIKASI') pendingActions++;
+        if (m.status === 'TERKIRIM' && String(m.delivered_at || m.created_at).startsWith(targetMonth)) {
+          modulRevenue += Number(m.price || 0);
+        }
+      });
+
+      const totalHours = ((lesMinutes + bimbelMinutes) / 60).toFixed(1).replace('.0', '');
+      const lesHours = (lesMinutes / 60).toFixed(1).replace('.0', '');
+      const bimbelHours = (bimbelMinutes / 60).toFixed(1).replace('.0', '');
+
+      document.getElementById('kpi-total-hours').textContent = `${totalHours} Jam`;
+      document.getElementById('kpi-hours-breakdown').textContent = `Les Web: ${lesHours} jam • Bimbel Luar: ${bimbelHours} jam`;
+      document.getElementById('kpi-total-revenue').textContent = formatRupiah(lesRevenue + modulRevenue);
+      document.getElementById('kpi-rev-breakdown').textContent = `Les: ${formatRupiah(lesRevenue)} • Soal: ${formatRupiah(modulRevenue)}`;
+      document.getElementById('kpi-pending-revenue').textContent = formatRupiah(pendingRevenue);
+      document.getElementById('kpi-action-count').textContent = `${pendingActions} Item`;
+    }
+
+    function renderAdminBookings() {
+      const filter = document.getElementById('admin-status-filter').value;
+      const list = STATE.adminCache.packages.filter(p => filter === 'ALL' || p.status === filter);
+
+      document.getElementById('admin-bookings-list').innerHTML = list.length === 0
+        ? '<p class="text-xs text-slate-400">Tidak ada pesanan pada filter ini.</p>'
+        : list.map(p => `
+          <div class="p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <p class="font-extrabold text-slate-900">${p.package_id} • ${p.student_name} (${p.student_wa})</p>
+              <p class="text-slate-500">${p.jenjang} • ${p.class_type} (${p.student_count} org) • ${p.total_sessions} Sesi × ${p.duration_min} mnt • <b>${formatRupiah(p.total_price)}</b></p>
+              <p class="text-[11px] text-slate-400">Jadwal: ${p.sessions.map(s => `${s.date_str} (${s.start_time})`).join(', ')}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">${p.status}</span>
+              ${p.status === 'MENUNGGU_ACC' ? `
+                <button onclick="execAdminAction('acc', '${p.package_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">✅ ACC</button>
+                <button onclick='openOfferModal(${JSON.stringify(p)})' class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold">Ganti Jadwal</button>
+                <button onclick="execAdminAction('reject', '${p.package_id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Tolak</button>
+              ` : ''}
+              ${p.status === 'MENUNGGU_BAYAR' ? `
+                <button onclick="execAdminAction('paid', '${p.package_id}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">💰 Konfirmasi Lunas & Buat GCal</button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function renderAdminModuls() {
+      const list = STATE.adminCache.module_orders;
+      document.getElementById('admin-moduls-list').innerHTML = list.length === 0
+        ? '<p class="text-xs text-slate-400">Belum ada order Bank Soal.</p>'
+        : list.map(m => `
+          <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+            <div>
+              <p class="font-bold">${m.order_id} • ${m.buyer_name} (${m.buyer_email})</p>
+              <p class="text-slate-500">${m.modul_title} • ${formatRupiah(m.price)} • <b>${m.status}</b></p>
+            </div>
+            ${m.status === 'MENUNGGU_VERIFIKASI' ? `<button onclick="execAdminAction('modpaid', '${m.order_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Kirim Drive</button>` : ''}
+          </div>
+        `).join('');
+    }
+
+    function toggleBlockInputType() {
+      const isRutin = document.getElementById('blk-jenis').value === 'RUTIN';
+      document.getElementById('blk-date-wrap').classList.toggle('hidden', isRutin);
+      document.getElementById('blk-day-wrap').classList.toggle('hidden', !isRutin);
+    }
+
+    async function submitNewBlock(e) {
+      e.preventDefault();
+      const jenis = document.getElementById('blk-jenis').value;
+      const hariTanggal = jenis === 'RUTIN' ? document.getElementById('blk-day').value : document.getElementById('blk-date').value;
+      if (!hariTanggal) return showToast('Isi hari atau tanggal blokir.', 'bg-amber-600');
+
+      const res = await apiPost({
+        action: 'add_block',
+        id_token: STATE.idToken,
+        jenis,
+        hari_tanggal: hariTanggal,
+        jam_mulai: document.getElementById('blk-start').value,
+        jam_selesai: document.getElementById('blk-end').value,
+        kategori: document.getElementById('blk-kat').value,
+        keterangan: document.getElementById('blk-ket').value
+      });
+
+      if (res.ok) {
+        showToast('Blokir jadwal berhasil ditambahkan ke Sheets!', 'bg-emerald-600');
+        loadAdminData();
+      } else {
+        showToast(res.error || 'Gagal menambah blokir.', 'bg-rose-600');
+      }
+    }
+
+    function renderAdminBlocks() {
+      const blocks = STATE.adminCache.blocks || [];
+      document.getElementById('admin-blocks-list').innerHTML = blocks.length === 0
+        ? '<p class="text-xs text-slate-400">Belum ada data di tab Blokir_Jadwal.</p>'
+        : blocks.map(b => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${b.aktif ? 'bg-white border-slate-200' : 'bg-slate-50 border-slate-200 opacity-60'} text-xs">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${b.kategori === 'BIMBEL' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-800'}">${b.kategori}</span>
+              <span class="font-bold ml-1.5">${b.jenis === 'RUTIN' ? `Setiap ${b.hari_tanggal}` : b.hari_tanggal}</span>
+              <span class="text-slate-600 ml-1">(${b.jam_mulai}–${b.jam_selesai})</span>
+              <span class="text-slate-400 ml-1">• ${b.keterangan}</span>
+            </div>
+            <button onclick="toggleBlockRow(${b.row_index}, ${!b.aktif})" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${b.aktif ? 'border-rose-300 text-rose-600 hover:bg-rose-50' : 'border-emerald-300 text-emerald-600 hover:bg-emerald-50'}">
+              ${b.aktif ? 'Nonaktifkan' : 'Aktifkan'}
+            </button>
+          </div>
+        `).join('');
+    }
+
+    async function toggleBlockRow(rowIndex, nextState) {
+      const res = await apiPost({ action: 'toggle_block', id_token: STATE.idToken, row_index: rowIndex, aktif: nextState });
+      if (res.ok) {
+        showToast('Status blokir diperbarui.', 'bg-emerald-600');
+        loadAdminData();
+      }
+    }
+
+    function renderAdminTarif() {
+      const header = `
+        <div class="grid grid-cols-6 gap-2 items-center text-[11px] font-extrabold text-slate-500 px-2.5">
+          <span class="col-span-2">Kategori / Jenjang</span>
+          <span>60 Menit</span>
+          <span>90 Menit</span>
+          <span>120 Mnt (2J)</span>
+          <span>180 Mnt (3J) & Aksi</span>
+        </div>
+      `;
+      const rows = STATE.adminCache.raw_tarif.map(t => {
+        const key = String(t[0]);
+        const isSingleVal = key.startsWith('MULTIPLIER_') || key.startsWith('PAKET_') || key === 'HOME_VISIT';
+        if (isSingleVal) {
+          return `
+            <div class="grid grid-cols-6 gap-2 items-center text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">
+              <div class="col-span-2">
+                <span class="font-bold text-slate-800 block">${t[1]}</span>
+                <span class="text-[10px] text-slate-400">${t[6] || ''}</span>
+              </div>
+              <div class="col-span-3">
+                <input type="number" step="any" id="t60-${key}" value="${t[2]}" class="border rounded px-2.5 py-1 bg-white w-full font-semibold" />
+              </div>
+              <div class="flex justify-end">
+                <button onclick="saveTarif('${key}', true)" class="px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold w-full">Simpan</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="grid grid-cols-6 gap-2 items-center text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">
+            <span class="col-span-2 font-bold text-slate-800">${t[1]}</span>
+            <input type="number" step="any" id="t60-${key}" value="${t[2]}" class="border rounded px-2 py-1 bg-white w-full" />
+            <input type="number" step="any" id="t90-${key}" value="${t[3]}" class="border rounded px-2 py-1 bg-white w-full" />
+            <input type="number" step="any" id="t120-${key}" value="${t[4] || ''}" class="border rounded px-2 py-1 bg-white w-full" />
+            <div class="flex gap-1.5">
+              <input type="number" step="any" id="t180-${key}" value="${t[5] || ''}" class="border rounded px-2 py-1 bg-white w-full" />
+              <button onclick="saveTarif('${key}', false)" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-bold shrink-0">Simpan</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('admin-tarif-list').innerHTML = header + rows;
+    }
+
+    async function execAdminAction(subAction, id) {
+      const res = await apiPost({ action: 'admin_action', id_token: STATE.idToken, sub_action: subAction, id });
+      if (res.ok) {
+        showToast('Aksi admin berhasil dieksekusi!', 'bg-emerald-600');
+        loadAdminData();
+      } else {
+        showToast(res.error || 'Gagal.', 'bg-rose-600');
+      }
+    }
+
+    function openOfferModal(pkg) {
+      document.getElementById('mo-pkg-id').value = pkg.package_id;
+      document.getElementById('mo-ses-id').innerHTML = pkg.sessions.map(s => `<option value="${s.session_id}">Sesi ${s.session_number} (${s.date_str} ${s.start_time})</option>`).join('');
+      document.getElementById('modal-offer').classList.replace('hidden', 'flex');
+    }
+
+    async function submitCounterOffer() {
+      const res = await apiPost({
+        action: 'propose_offer',
+        id_token: STATE.idToken,
+        package_id: document.getElementById('mo-pkg-id').value,
+        session_id: document.getElementById('mo-ses-id').value,
+        proposed_date: document.getElementById('mo-date').value,
+        proposed_start: document.getElementById('mo-time').value
+      });
+      closeModal('modal-offer');
+      if (res.ok) {
+        showToast('Penawaran jadwal baru terkirim ke email siswa!', 'bg-emerald-600');
+        loadAdminData();
+      } else {
+        showToast(res.error || 'Gagal.', 'bg-rose-600');
+      }
+    }
+
+    async function saveTarif(key, isSingleVal = false) {
+      const v60 = document.getElementById(`t60-${key}`).value;
+      const res = await apiPost({
+        action: 'update_tarif',
+        id_token: STATE.idToken,
+        key,
+        val60: v60,
+        val90: isSingleVal ? v60 : document.getElementById(`t90-${key}`).value,
+        val120: isSingleVal ? v60 : document.getElementById(`t120-${key}`).value,
+        val180: isSingleVal ? v60 : document.getElementById(`t180-${key}`).value
+      });
+      if (res.ok) showToast(`Tarif ${key} berhasil diperbarui!`, 'bg-emerald-600');
+    }
+
+    // =========================================================================
+    // UTILITAS UI
+    // =========================================================================
+    function switchTab(tabName) {
+      ['single', 'paket', 'modul', 'dashboard', 'admin'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) navBtn.classList.remove('tab-active');
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      if (activeBtn) activeBtn.classList.add('tab-active');
+      if (tabName === 'admin') loadAdminData();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.replace('flex', 'hidden');
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function showToast(msg, bgClass) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white ${bgClass}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+  </script>
+</body>
+</html>
