@@ -155,7 +155,7 @@
             </div>
             <div id="single-loc-wrap" class="hidden">
               <label class="block text-xs font-bold text-slate-700 mb-1">Alamat / Area Rumah</label>
-              <input type="text" id="single-loc" placeholder="Contoh: Godean / Sleman (Radius ≤ 20 km)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+              <input type="text" id="single-loc" placeholder="Contoh: Godean / Sleman (Radius ≤ 7 km)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
             </div>
           </div>
 
@@ -182,16 +182,16 @@
               <input type="email" id="single-email" required placeholder="nama@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor HP Siswa / Ortu</label>
               <input type="tel" id="single-wa" required placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran (Setelah Di-ACC)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
               <select id="single-pay" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
-                <option value="QRIS">QRIS (Scan Instan)</option>
+                <option value="QRIS">QRIS (Scan Instan di Web)</option>
                 <option value="Transfer Bank">Transfer Bank</option>
                 <option value="Cash (Saat Pertemuan)">Cash (Saat Pertemuan Tatap Muka)</option>
               </select>
@@ -261,7 +261,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Format</label>
-              <select id="paket-format" onchange="recalcPaketPrice()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
+              <select id="paket-format" onchange="togglePaketLoc()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
                 <option value="Online (Google Meet)">Online (Google Meet)</option>
                 <option value="Offline (Home Visit)">Offline (Home Visit +Rp 10k/sesi)</option>
               </select>
@@ -284,6 +284,11 @@
                 <option value="20">20 Pertemuan (Diskon Paket 15%)</option>
               </select>
             </div>
+          </div>
+
+          <div id="paket-loc-wrap" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat / Area Rumah (Home Visit)</label>
+            <input type="text" id="paket-loc" placeholder="Contoh: Godean / Sleman (Radius ≤ 7 km)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
           </div>
 
           <!-- POLA HARI & JAM -->
@@ -318,13 +323,13 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Aktif</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor HP Siswa / Ortu</label>
               <input type="tel" id="paket-wa" required placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
               <select id="paket-pay" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold">
-                <option value="QRIS">QRIS</option>
+                <option value="QRIS">QRIS (Scan Instan di Web)</option>
                 <option value="Transfer Bank">Transfer Bank</option>
               </select>
             </div>
@@ -425,12 +430,12 @@
           <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
             <p class="text-[11px] text-slate-400 font-semibold">Tagihan Tertunda (Unpaid)</p>
             <p id="kpi-pending-revenue" class="text-2xl font-extrabold text-amber-400 mt-1">Rp 0</p>
-            <p class="text-[11px] text-slate-400 mt-1">Menunggu ACC / Pembayaran</p>
+            <p id="kpi-rev-pending-sub" class="text-[11px] text-slate-400 mt-1">Menunggu ACC / Pembayaran</p>
           </div>
           <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4">
             <p class="text-[11px] text-slate-400 font-semibold">Antrean Perlu Tindakan</p>
             <p id="kpi-action-count" class="text-2xl font-extrabold text-rose-400 mt-1">0 Item</p>
-            <p class="text-[11px] text-slate-400 mt-1">ACC / Konfirmasi Lunas</p>
+            <p id="kpi-action-sub" class="text-[11px] text-slate-400 mt-1">ACC / Konfirmasi Lunas</p>
           </div>
         </div>
       </div>
@@ -566,7 +571,7 @@
     </div>
   </div>
 
-  <!-- MODAL PEMBAYARAN BANK SOAL (QRIS GOPAY MERCHANT & WA) -->
+  <!-- MODAL PEMBAYARAN BANK SOAL (QRIS & UPLOAD BUKTI LANGSUNG) -->
   <div id="modal-modul-pay" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -655,7 +660,6 @@
       GOOGLE_CLIENT_ID: '814403473473-gc9tggamv9l6ml3apurr5s7g67vglivp.apps.googleusercontent.com',
       TUTOR_NAME: 'Warung Rumus',
       QRIS_IMAGE_URL: './qris.png',
-      TUTOR_WA: '6281234567890' // Ganti dengan nomor WA-mu (awali 62)
     };
 
     let STATE = {
@@ -826,7 +830,6 @@
       const hv = isOff ? Number(STATE.tarifMap['HOME_VISIT']?.val60 || 10000) : 0;
       const total = (discountedTuition + hv) * sesNum;
 
-      // Hitung total penghematan (gabungan hemat durasi >60m + hemat paket multi-sesi)
       const normalBasePerHour = Number(base.val60 || 0);
       const normalLinearPerStudent = Math.round(normalBasePerHour * (durNum / 60) * mult);
       const normalTotal = ((normalLinearPerStudent * cntNum) + hv) * sesNum;
@@ -928,7 +931,7 @@
 
       const btn = document.getElementById('btn-submit-single');
       btn.disabled = true;
-      btn.textContent = 'Mengirim Pengajuan...';
+      btn.textContent = 'Memproses Jadwal...';
 
       const ct = document.getElementById('single-classtype').value;
       const res = await apiPost({
@@ -951,9 +954,15 @@
       btn.textContent = 'Ajukan Jadwal Les (1 Sesi) →';
 
       if (res.ok) {
-        showToast(`Berhasil! ID ${res.package_id} terkirim ke Telegram tutor. Cek email setelah di-ACC.`, 'bg-emerald-600');
         e.target.reset();
         recalcSinglePrice();
+        STATE.guestToken = res.token;
+        switchTab('dashboard');
+        await loadGuestBooking(res.package_id, res.token);
+        showToast(
+          `Berhasil! ID ${res.package_id} diajukan. Cek Gmail setelah di-ACC tutor untuk bayar & unggah bukti.`,
+          'bg-emerald-600'
+        );
       } else {
         showToast(res.error || 'Gagal mengajukan jadwal.', 'bg-rose-600');
       }
@@ -965,6 +974,12 @@
     function togglePaketCount() {
       const isSemi = document.getElementById('paket-classtype').value === 'Semi-Privat';
       document.getElementById('paket-count-wrap').classList.toggle('hidden', !isSemi);
+      recalcPaketPrice();
+    }
+
+    function togglePaketLoc() {
+      const isOff = document.getElementById('paket-format').value.includes('Offline');
+      document.getElementById('paket-loc-wrap').classList.toggle('hidden', !isOff);
       recalcPaketPrice();
     }
 
@@ -1075,6 +1090,7 @@
         class_type: ct,
         student_count: ct === 'Privat' ? 1 : Number(document.getElementById('paket-count').value),
         format: document.getElementById('paket-format').value,
+        location_note: document.getElementById('paket-loc').value,
         duration_min: Number(document.getElementById('paket-dur').value),
         payment_method: document.getElementById('paket-pay').value,
         sessions: STATE.paketDraftSessions.map(s => ({ date_str: s.date_str, start_time: s.start_time }))
@@ -1084,7 +1100,10 @@
       btn.textContent = 'Ajukan Paket Rutin Multi-Sesi →';
 
       if (res.ok) {
-        showToast(`Paket ${res.package_id} berhasil diajukan!`, 'bg-emerald-600');
+        showToast(
+          `Paket ${res.package_id} diajukan! Instruksi bayar & upload bukti akan muncul setelah di-ACC tutor.`,
+          'bg-emerald-600'
+        );
         switchTab('dashboard');
         loadUserDashboard();
       } else {
@@ -1093,7 +1112,7 @@
     }
 
     // =========================================================================
-    // CASE 1B: BANK SOAL & MODUL + MODAL QRIS GOPAY MERCHANT
+    // CASE 1B: BANK SOAL & MODUL + UPLOAD BUKTI LANGSUNG DI MODAL
     // =========================================================================
     function renderModulCatalog() {
       const grid = document.getElementById('modul-grid');
@@ -1110,7 +1129,7 @@
           </div>
           <div class="pt-4 mt-4 border-t border-slate-200 flex items-center justify-between">
             <span class="font-extrabold text-sm text-emerald-700">${formatRupiah(m.price)}</span>
-            <button onclick="openModulCheckout('${m.modul_id}', '${m.title.replace(/'/g, "\\'")}', ${m.price})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            <button onclick="openModulCheckout('${m.modul_id}', '${m.title.replace(/'/g, "\'")}', ${m.price})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
               Beli Modul
             </button>
           </div>
@@ -1158,7 +1177,6 @@
           orderId: res.order_id,
           title: modulTitle,
           price: res.price,
-          buyerName,
           buyerEmail,
           paymentMethod
         });
@@ -1167,23 +1185,32 @@
       }
     }
 
-    function openModulPaymentModal({ orderId, title, price, buyerName, buyerEmail, paymentMethod }) {
+    function renderProofUploadBoxHTML(itemType, itemId) {
+      return `
+        <div id="proof-box-${itemId}" class="mt-3 pt-3 border-t border-amber-200/90 text-left space-y-2">
+          <label class="block text-[11px] font-extrabold text-slate-800">
+            📤 Unggah Bukti Pembayaran (Screenshot / Foto Struk):
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" id="proof-file-${itemId}" accept="image/*" class="flex-1 text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-200 file:text-slate-800 hover:file:bg-slate-300 bg-white border border-slate-300 rounded-xl p-1" />
+            <button type="button" id="proof-btn-${itemId}" onclick="uploadPaymentProof('${itemType}', '${itemId}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 shadow-sm transition">
+              Kirim Bukti
+            </button>
+          </div>
+          <p id="proof-status-${itemId}" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
+        </div>
+      `;
+    }
+
+    function openModulPaymentModal({ orderId, title, price, buyerEmail, paymentMethod }) {
       document.getElementById('mmp-order-id').textContent = orderId;
       document.getElementById('mmp-title').textContent = title;
       document.getElementById('mmp-email').textContent = buyerEmail;
       document.getElementById('mmp-price').textContent = formatRupiah(price);
 
       const isQris = String(paymentMethod).toUpperCase().includes('QRIS');
-      const waText = encodeURIComponent(
-        `Halo Kak, saya ${buyerName} sudah melakukan pembayaran (${paymentMethod}) untuk pembelian Bank Soal Warung Rumus:\n` +
-        `• ID Order: ${orderId}\n` +
-        `• Modul: ${title}\n` +
-        `• Nominal: ${formatRupiah(price)}\n` +
-        `• Email: ${buyerEmail}\n\n` +
-        `Berikut bukti pembayarannya:`
-      );
-
       const bodyEl = document.getElementById('mmp-body');
+
       if (isQris) {
         bodyEl.innerHTML = `
           <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-4 space-y-3 text-center">
@@ -1197,14 +1224,12 @@
             <p class="text-[11px] text-amber-800 bg-white border border-amber-200 rounded-lg px-2.5 py-1.5 text-left">
               ℹ️ Nama merchant QRIS yang muncul: <b>Warung Senja</b> (akun pembayaran resmi Warung Rumus).
             </p>
-            <div class="flex flex-col sm:flex-row gap-2 pt-1">
-              <a href="${APP_CONFIG.QRIS_IMAGE_URL}" download="QRIS-${orderId}.png" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs text-center">
+            <div>
+              <a href="${APP_CONFIG.QRIS_IMAGE_URL}" download="QRIS-${orderId}.png" class="inline-block w-full py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs text-center">
                 ⬇️ Simpan Gambar QRIS
               </a>
-              <a href="https://wa.me/${APP_CONFIG.TUTOR_WA}?text=${waText}" target="_blank" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center shadow-sm">
-                💬 Kirim Bukti ke WhatsApp
-              </a>
             </div>
+            ${renderProofUploadBoxHTML('MODUL', orderId)}
           </div>
         `;
       } else {
@@ -1212,16 +1237,80 @@
           <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-4 space-y-3 text-xs">
             <p class="font-extrabold text-amber-900">Instruksi Pembayaran (${paymentMethod})</p>
             <p class="text-slate-700 bg-white p-3 rounded-lg border border-amber-200 leading-relaxed">
-              ${STATE.paymentInfo || 'Silakan transfer sesuai nominal tagihan lalu kirimkan bukti pembayaran ke WhatsApp admin.'}
+              ${STATE.paymentInfo || 'Silakan transfer sesuai nominal tagihan lalu unggah bukti transfer di bawah ini.'}
             </p>
-            <a href="https://wa.me/${APP_CONFIG.TUTOR_WA}?text=${waText}" target="_blank" class="block w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center shadow-sm">
-              💬 Kirim Bukti ke WhatsApp
-            </a>
+            ${renderProofUploadBoxHTML('MODUL', orderId)}
           </div>
         `;
       }
 
       document.getElementById('modal-modul-pay').classList.replace('hidden', 'flex');
+    }
+
+    // =========================================================================
+    // KOMPRESI GAMBAR & UPLOAD BUKTI TRANSFER KE TELEGRAM
+    // =========================================================================
+    function compressImageToBase64(file, maxWidth = 1000, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.onerror = () => reject(new Error('File gambar tidak valid.'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadPaymentProof(itemType, itemId) {
+      const fileInput = document.getElementById(`proof-file-${itemId}`);
+      const btn = document.getElementById(`proof-btn-${itemId}`);
+      const statusEl = document.getElementById(`proof-status-${itemId}`);
+
+      if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        return showToast('Pilih file foto/screenshot bukti bayar dulu.', 'bg-amber-600');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengunggah...';
+
+      try {
+        const base64Img = await compressImageToBase64(fileInput.files[0]);
+        const res = await apiPost({
+          action: 'upload_payment_proof',
+          item_type: itemType,
+          item_id: itemId,
+          token: STATE.guestToken,
+          id_token: STATE.idToken,
+          image_base64: base64Img
+        });
+
+        if (res.ok) {
+          showToast(res.message || 'Bukti pembayaran berhasil dikirim!', 'bg-emerald-600');
+          statusEl.textContent = '✅ Bukti pembayaran terkirim! Konfirmasi Lunas & link akan dikirim otomatis ke Gmail kamu.';
+          statusEl.classList.remove('hidden');
+          btn.textContent = 'Terkirim ✓';
+        } else {
+          showToast(res.error || 'Gagal mengunggah bukti.', 'bg-rose-600');
+          btn.disabled = false;
+          btn.textContent = 'Kirim Bukti';
+        }
+      } catch (err) {
+        showToast(err.message || 'Gagal memproses gambar.', 'bg-rose-600');
+        btn.disabled = false;
+        btn.textContent = 'Kirim Bukti';
+      }
     }
 
     // =========================================================================
@@ -1284,13 +1373,21 @@
       }).join('');
 
       const isQris = String(p.payment_method).toUpperCase().includes('QRIS');
-      const waText = encodeURIComponent(`Halo Kak, saya sudah bayar (${p.payment_method}) untuk ID ${p.package_id} (Warung Rumus) sebesar ${formatRupiah(p.total_price)}. Berikut bukti pembayarannya:`);
+
+      const waitingAccHTML = p.status === 'MENUNGGU_ACC' ? `
+        <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 text-xs text-blue-900 space-y-1">
+          <p class="font-extrabold">⏳ Menunggu Konfirmasi Jadwal dari Tutor</p>
+          <p class="text-[11px] text-blue-800 leading-relaxed">
+            Tutor sedang memeriksa ketersediaan jeda jadwal. Setelah disetujui (ACC), instruksi pembayaran <b>QRIS / Transfer Bank</b> beserta form <b>Unggah Bukti Pembayaran</b> akan muncul di halaman ini dan dikirim otomatis ke Gmail kamu.
+          </p>
+        </div>
+      ` : '';
 
       const paymentBoxHTML = p.status === 'MENUNGGU_BAYAR' ? `
         <div class="rounded-xl border border-amber-300 bg-amber-50/70 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-extrabold text-amber-900">Jadwal Sudah Di-ACC • Silakan Selesaikan Pembayaran</p>
+              <p class="text-xs font-extrabold text-amber-900">Jadwal Disetujui • Silakan Selesaikan Pembayaran</p>
               <p class="text-[11px] text-amber-800">Batas konfirmasi: <b>${p.payment_deadline || 'Maks. 12 jam'}</b></p>
             </div>
             <span class="text-sm font-extrabold text-blue-700">${formatRupiah(p.total_price)}</span>
@@ -1298,30 +1395,26 @@
           ${isQris ? `
             <div class="flex flex-col sm:flex-row items-center gap-4 bg-white p-3.5 rounded-xl border border-amber-200">
               <img src="${APP_CONFIG.QRIS_IMAGE_URL}" alt="Kode QRIS Pembayaran" class="w-44 h-44 object-contain rounded-lg border border-slate-200 p-1 bg-white" />
-              <div class="space-y-2 text-xs text-slate-600">
+              <div class="space-y-2 text-xs text-slate-600 flex-1">
                 <p class="font-bold text-slate-900">Scan QRIS menggunakan m-Banking atau e-Wallet</p>
                 <p>Masukkan nominal transfer sesuai tagihan: <b class="text-slate-900">${formatRupiah(p.total_price)}</b>.</p>
                 <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
                   ℹ️ Nama merchant QRIS yang muncul: <b>Warung Senja</b> (akun pembayaran resmi Warung Rumus).
                 </p>
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <a href="${APP_CONFIG.QRIS_IMAGE_URL}" download="QRIS-${p.package_id}.png" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-[11px]">
+                <div class="pt-1">
+                  <a href="${APP_CONFIG.QRIS_IMAGE_URL}" download="QRIS-${p.package_id}.png" class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-[11px]">
                     ⬇️ Simpan Gambar QRIS
-                  </a>
-                  <a href="https://wa.me/${APP_CONFIG.TUTOR_WA}?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">
-                    💬 Kirim Bukti ke WhatsApp
                   </a>
                 </div>
               </div>
             </div>
           ` : `
-            <div class="bg-white p-3 rounded-xl border border-amber-200 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
-              <span>Metode dipilih: <b>${p.payment_method}</b>. Cek instruksi di email atau konfirmasi langsung ke WhatsApp.</span>
-              <a href="https://wa.me/${APP_CONFIG.TUTOR_WA}?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">
-                💬 Konfirmasi via WhatsApp
-              </a>
+            <div class="bg-white p-3 rounded-xl border border-amber-200 text-xs text-slate-700">
+              <p>Metode dipilih: <b>${p.payment_method}</b></p>
+              <p class="text-slate-600 mt-1">${STATE.paymentInfo || 'Cek instruksi pembayaran pada email yang telah dikirimkan.'}</p>
             </div>
           `}
+          ${renderProofUploadBoxHTML('BOOKING', p.package_id)}
         </div>
       ` : '';
 
@@ -1334,6 +1427,7 @@
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700">${p.status}</span>
           </div>
+          ${waitingAccHTML}
           ${paymentBoxHTML}
           <div class="space-y-1.5">${sessionsHTML}</div>
         </div>
@@ -1467,7 +1561,7 @@
         : list.map(p => `
           <div class="p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div class="space-y-1">
-              <p class="font-extrabold text-slate-900">${p.package_id} • ${p.student_name} (${p.student_wa})</p>
+              <p class="font-extrabold text-slate-900">${p.package_id} • ${p.student_name} (${p.student_email})</p>
               <p class="text-slate-500">${p.jenjang} • ${p.class_type} (${p.student_count} org) • ${p.total_sessions} Sesi × ${p.duration_min} mnt • <b>${formatRupiah(p.total_price)}</b></p>
               <p class="text-[11px] text-slate-400">Jadwal: ${p.sessions.map(s => `${s.date_str} (${s.start_time})`).join(', ')}</p>
             </div>
